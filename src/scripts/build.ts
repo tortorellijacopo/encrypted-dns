@@ -132,6 +132,8 @@ const validateDnsInput = (x: DnsInput, where: string) => {
     }
     if (url.protocol !== 'https:')
       throw new Error(`${where}: https server URL must use https://, got: ${x.server}`);
+    if (url.username || url.password)
+      throw new Error(`${where}: https server URL must not contain credentials`);
   } else if (!validHost(x.server))
     throw new Error(`${where}: tls server must be a hostname, got: ${x.server}`);
   for (const ip of x.addresses)
@@ -281,7 +283,7 @@ const plistNode = (x: PlistNode, level: number): string => {
   let out = `${pad}<dict>\n`;
   for (const [k, v] of Object.entries(x)) {
     if (v === undefined) continue;
-    out += `${pad}\t<key>${k}</key>\n`;
+    out += `${pad}\t<key>${escapeXML(k)}</key>\n`;
     out += plistNode(v, level + 1);
   }
   return `${out}${pad}</dict>\n`;
